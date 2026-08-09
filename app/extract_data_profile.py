@@ -43,7 +43,7 @@ class ProfilerConfig:
 # Loading (kept separate from profiling so this class can later be fed by an API)
 # --------------------------------------------------------------------------- #
 
-def load_dataset(path: str, sheet_name: str = "Raw", header: int = 1) -> pd.DataFrame:
+def load_dataset(path: str, sheet_name: str, header: int = 0) -> pd.DataFrame:
     if path.endswith(".xlsx"):
         return pd.read_excel(path, sheet_name=sheet_name, header=header)
     if path.endswith(".csv"):
@@ -235,35 +235,87 @@ class DatasetProfiler:
 
 class OpenRouterClient:
     """Minimal OpenRouter chat-completions client. Requires `requests`."""
-
-    def __init__(self, api_key: str, model: str = "anthropic/claude-sonnet-4.5"):
+ 
+    def __init__(self, api_key: str, model: str):
         self.api_key = api_key
         self.model = model
         self.endpoint = "https://openrouter.ai/api/v1/chat/completions"
-
-    def summarize_dataset(self, llm_summary_json: str, extra_instructions: str = "") -> str:
+ 
+    def summarize_dataset(
+        self,
+        llm_summary_json: str,
+        extra_instructions: str = "",
+        max_retries: int = 3,
+    ) -> str:
+        import time
         import requests  # local import so the module doesn't hard-require it
-
+ 
         system_prompt = (
-            "You are a data analyst. You will receive a compact JSON profile of a "
-            "tabular dataset (row/column counts, missing values, numeric stats, "
-            "outlier counts, top categorical values, correlations). "
-            "Summarize the dataset's key characteristics, data quality issues, "
-            "and anything worth flagging before modeling. Be concise."
+            '''تو به عنوان تحلیلگر و دانشمند داده ، خلاصه ای از داده‌های یک دیتاست در قالب پروفایل داده دریافت می‌کنی
+            باید روان و شفاف توضیح بدی منظور از هر فیلد در دیتاست چیه ؟ 
+            بعدش تحلیل و خلاصه خودت رو از وضعیت داده ارائه کن. هر متریک جداگونه تحلیل بشه بطوری که کاربر معمولی به راحتی متوجه بشه
+            یک راهنمای معتبر بنویس برای اینکه بهتره در eda چطور با داده رفتار بشه 
+            هدفت در نهایت اینه که یک تصویر کلی از داده ارائه کنی که کاربر بتونه بفهمه داخل دیتاست چه خبره و خروجی ات یک گزارش به زبان فارسی باشه
+            '''
         )
         user_prompt = f"Dataset profile JSON:\n{llm_summary_json}\n\n{extra_instructions}"
+ 
+        payload = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        headers = {"Authorization": f"Bearer {self.api_key}"}
+ 
+        # Transient network errors (common over unstable VPN connections: the
+        # connection drops mid-response, e.g. ChunkedEncodingError / ProxyError)
+        # are worth a few automatic retries with backoff before giving up.
+        last_error: Exception | None = None
+        for attempt in range(1, max_retries + 1):
+            try:
+                response = requests.post(
+                    self.endpoint, headers=headers, json=payload, timeout=90
+                )
+                response.raise_for_status()
+                return response.json()["choices"][0]["message"]["content"]
+            except (
+                requests.exceptions.ChunkedEncodingError,
+                requests.exceptions.ProxyError,
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout,
+            ) as e:
+                last_error = e
+                if attempt < max_retries:
+                    wait = 2 ** attempt  # 2s, 4s, 8s...
+                    print(f"[retry {attempt}/{max_retries}] {type(e).__name__} — retrying in {wait}s...")
+                    time.sleep(wait)
+ 
+        raise RuntimeError(
+            f"summarize_dataset failed after {max_retries} attempts due to a "
+            f"transient connection error: {last_error}"
+        ) from last_error
+ 
+# --------------------------------------------------------------------------- #
+# Example usage
+# --------------------------------------------------------------------------- #
+ 
+if __name__ == "__main__": 
+    dataset_path = "First Dataset.xlsx"
+    df = load_dataset(dataset_path, sheet_name="customers")
+ 
+    profiler = DatasetProfiler(df)
+    profile = profiler.build_profile()
+    print(json.dumps(profile, indent=2, ensure_ascii=False))
+ 
+    # To send to an LLM via OpenRouter:
+    from dotenv import load_dotenv, find_dotenv
+    load_dotenv()  # فایل .env رو می‌خونه و به os.environ اضافه می‌کنه
+    print(find_dotenv())
+    api_key = os.getenv("OPENROUTER_API_KEY")
 
-        response = requests.post(
-            self.endpoint,
-            headers={"Authorization": f"Bearer {self.api_key}"},
-            json={
-                "model": self.model,
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-            },
-            timeout=60,
-        )
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"]
+    if not api_key:
+        raise RuntimeError("OPENROUTER_API_KEY not set — check your .env file")
+    client = OpenRouterClient(api_key=api_key, model="openai/gpt-oss-20b:free")
+    print(client.summarize_dataset(profiler.to_llm_summary()))
