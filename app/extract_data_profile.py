@@ -251,9 +251,9 @@ class OpenRouterClient:
         import requests  # local import so the module doesn't hard-require it
  
         system_prompt = (
-            '''تو به عنوان تحلیلگر و دانشمند داده ، خلاصه ای از داده‌های یک دیتاست در قالب پروفایل داده دریافت می‌کنی
+            '''تو به عنوان دستیار هوشمند تحلیلگر و دانشمند داده ، خلاصه ای از داده‌های یک دیتاست در قالب پروفایل داده دریافت می‌کنی
             باید روان و شفاف توضیح بدی منظور از هر فیلد در دیتاست چیه ؟ 
-            بعدش تحلیل و خلاصه خودت رو از وضعیت داده ارائه کن. هر متریک جداگونه تحلیل بشه بطوری که کاربر معمولی به راحتی متوجه بشه
+            بعدش تحلیل و خلاصه خودت رو از وضعیت داده ارائه کن. هر متریک جداگونه تحلیل بشه بطوری که وضعیت فعلی هر فیلد، توضیح احتمالی اینکه چرا این اتفاق افتاده است و ارائه راهکار برای بهتر کردن وضعیت داده‌ها.
             یک راهنمای معتبر بنویس برای اینکه بهتره در eda چطور با داده رفتار بشه 
             هدفت در نهایت اینه که یک تصویر کلی از داده ارائه کنی که کاربر بتونه بفهمه داخل دیتاست چه خبره و خروجی ات یک گزارش به زبان فارسی باشه
             '''
@@ -296,26 +296,3 @@ class OpenRouterClient:
             f"summarize_dataset failed after {max_retries} attempts due to a "
             f"transient connection error: {last_error}"
         ) from last_error
- 
-# --------------------------------------------------------------------------- #
-# Example usage
-# --------------------------------------------------------------------------- #
- 
-if __name__ == "__main__": 
-    dataset_path = "First Dataset.xlsx"
-    df = load_dataset(dataset_path, sheet_name="customers")
- 
-    profiler = DatasetProfiler(df)
-    profile = profiler.build_profile()
-    print(json.dumps(profile, indent=2, ensure_ascii=False))
- 
-    # To send to an LLM via OpenRouter:
-    from dotenv import load_dotenv, find_dotenv
-    load_dotenv()  # فایل .env رو می‌خونه و به os.environ اضافه می‌کنه
-    print(find_dotenv())
-    api_key = os.getenv("OPENROUTER_API_KEY")
-
-    if not api_key:
-        raise RuntimeError("OPENROUTER_API_KEY not set — check your .env file")
-    client = OpenRouterClient(api_key=api_key, model="openai/gpt-oss-20b:free")
-    print(client.summarize_dataset(profiler.to_llm_summary()))
