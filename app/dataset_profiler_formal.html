@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dataset Profiler</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
@@ -13,28 +14,36 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.5/purify.min.js"></script>
 <style>
   :root {
-    --paper: #F8F7F3;
-    --card: #FFFFFF;
-    --ink: #1C1C1A;
-    --ink-soft: #63615A;
-    --ink-faint: #9A978C;
-    --line: #DEDCD2;
-    --accent: #1F3A5F;
-    --accent-soft: #E7ECF2;
+    --paper: #f5f7fb;
+    --card: rgba(255,255,255,0.88);
+    --ink: #18212f;
+    --ink-soft: #4a5568;
+    --ink-faint: #7c8799;
+    --line: #dfe7f3;
+    --accent: #2563eb;
+    --accent-soft: #eaf2ff;
+    --accent-strong: #1d4ed8;
     --warn: #8C3B2E;
     --warn-soft: #F3E5E1;
+    --shadow: 0 18px 42px rgba(37, 99, 235, 0.09);
     --serif: 'Source Serif 4', 'Vazirmatn', serif;
     --sans: 'Vazirmatn', sans-serif;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--paper);
+    background:
+      radial-gradient(circle at top, rgba(37,99,235,0.10), transparent 26%),
+      linear-gradient(180deg, #f8fbff 0%, #eef4ff 100%);
     color: var(--ink);
     font-family: var(--sans);
     line-height: 1.75;
   }
-  .wrap { max-width: 700px; margin: 0 auto; padding: 64px 24px 96px; }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 24px 90px;
+  }
 
   .titleblock { text-align: center; margin-bottom: 48px; }
   .titleblock h1 {
@@ -57,16 +66,22 @@
   section { margin-bottom: 26px; }
 
   .dropzone {
-    border: 1px solid var(--line);
-    background: var(--card);
+    border: 1px dashed rgba(37, 99, 235, 0.4);
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(234,242,255,0.9));
     padding: 46px 24px;
     text-align: center;
     cursor: pointer;
-    transition: border-color .15s ease;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
-  .dropzone:hover, .dropzone.drag { border-color: var(--accent); }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 20px 30px rgba(37, 99, 235, 0.12);
+  }
   .dropzone:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .dropzone p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .dropzone p { margin: 0; font-size: 14px; color: var(--ink-soft); font-weight: 500; }
   .dropzone .accept {
     font-size: 11px; color: var(--ink-faint);
     letter-spacing: 0.06em; margin-top: 8px;
@@ -121,18 +136,23 @@
   .actions { text-align: center; margin-top: 28px; }
   button.primary {
     font-family: var(--sans);
-    font-weight: 500;
+    font-weight: 600;
     font-size: 13.5px;
     letter-spacing: 0.04em;
-    padding: 13px 34px;
-    background: transparent;
-    color: var(--accent);
-    border: 1px solid var(--accent);
+    padding: 13px 32px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
     cursor: pointer;
-    transition: background .15s ease, color .15s ease;
+    box-shadow: 0 14px 24px rgba(37, 99, 235, 0.2);
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
   }
-  button.primary:hover:not(:disabled) { background: var(--accent); color: #fff; }
-  button.primary:disabled { opacity: 0.35; cursor: not-allowed; }
+  button.primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 28px rgba(37, 99, 235, 0.25);
+  }
+  button.primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
   button.primary:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
   .status {
@@ -172,10 +192,14 @@
 
   .report {
     display: none;
-    background: var(--card);
+    background: rgba(255,255,255,0.9);
     border: 1px solid var(--line);
-    padding: 44px 46px;
+    border-radius: 20px;
+    padding: 28px 20px;
     font-size: 15px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+    max-width: 100%;
   }
   @media (prefers-reduced-motion: no-preference) {
     .report.show { animation: fadein .4s ease; }
@@ -204,9 +228,20 @@
   }
   .report pre { background: var(--paper); padding: 14px 16px; overflow-x: auto; border-inline-start: 2px solid var(--line); }
   .report pre code { background: none; padding: 0; color: var(--ink); }
-  .report table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 0.9em; }
-  .report th, .report td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: right; }
-  .report th { font-weight: 500; color: var(--ink-soft); border-bottom: 1px solid var(--ink); }
+  .report table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 760px;
+    margin: 1em 0;
+    font-size: 0.9em;
+  }
+  .report th, .report td {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .report th { font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--ink); }
   .report strong { color: var(--ink); }
   .report blockquote {
     margin: 0.9em 0; padding: 2px 18px;
@@ -261,7 +296,6 @@
           <option value="deepseek/deepseek-r1-distill:free">deepseek/deepseek-r1-distill:free</option>
         </select>
       </div>
-    <div class="hint">کلید فقط در حافظه‌ی همین تب می‌ماند و مستقیماً به OpenRouter ارسال می‌شود.</div>
   </section>
 
   <div class="actions">
@@ -285,6 +319,8 @@
 
 <script>
 (function () {
+  const API_URL = 'http://localhost:8000/api/profile';
+
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('fileInput');
   const fileCard = document.getElementById('fileCard');
@@ -299,7 +335,11 @@
   const skeleton = document.getElementById('skeleton');
   const report = document.getElementById('report');
 
-  let currentFile = null; // به‌جای currentRows
+  let currentFile = null;
+
+  function setStatus(text) { statusText.textContent = text; }
+  function showError(msg) { errorBox.textContent = msg; errorBox.classList.add('show'); }
+  function clearError() { errorBox.classList.remove('show'); errorBox.textContent = ''; }
 
   function onFileSelected(file) {
     currentFile = file;
@@ -309,93 +349,70 @@
     runBtn.disabled = false;
     setStatus('آماده برای تولید گزارش');
   }
-// جای onParsed توی handleFile صدا بزن: onFileSelected(file)
 
-  function setStatus(text) { statusText.textContent = text; }
-  function showError(msg) { errorBox.textContent = msg; errorBox.classList.add('show'); }
-  function clearError() { errorBox.classList.remove('show'); errorBox.textContent = ''; }
-
-  // ---- file handling -------------------------------------------------
-  dropzone.addEventListener('click', () => fileInput.click());
-  dropzone.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-  });
-  ['dragenter', 'dragover'].forEach(evt =>
-    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('drag'); })
-  );
-  ['dragleave', 'drop'].forEach(evt =>
-    dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.remove('drag'); })
-  );
-  dropzone.addEventListener('drop', (e) => {
-    const f = e.dataTransfer.files[0];
-    if (f) handleFile(f);
-  });
-  fileInput.addEventListener('change', (e) => {
-    const f = e.target.files[0];
-    if (f) handleFile(f);
-  });
-  clearFile.addEventListener('click', () => {
-    currentRows = null;
+  function clearFileSelection() {
+    currentFile = null;
     fileInput.value = '';
     fileCard.classList.remove('show');
     runBtn.disabled = true;
     clearError();
     setStatus('');
-  });
+  }
 
   function handleFile(file) {
     clearError();
     const isCsv = /\.csv$/i.test(file.name);
     const isXlsx = /\.xlsx$/i.test(file.name);
+
     if (!isCsv && !isXlsx) {
       showError('فقط فایل CSV یا XLSX پشتیبانی می‌شود.');
       return;
     }
-    setStatus('در حال خواندن فایل...');
 
-    if (isCsv) {
-      Papa.parse(file, {
-        header: true,
-        dynamicTyping: false,
-        skipEmptyLines: true,
-        complete: (res) => onFileSelected(res.data),
-        error: (err) => showError('خطا در خواندن CSV: ' + err.message),
-      });
-    } else {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const wb = XLSX.read(e.target.result, { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: null });
-          onParsed(rows, file.name);
-        } catch (err) {
-          showError('خطا در خواندن XLSX: ' + err.message);
-        }
-      };
-      reader.onerror = () => showError('فایل خوانده نشد.');
-      reader.readAsArrayBuffer(file);
-    }
+    setStatus('فایل انتخاب شد. آماده‌ی ارسال به سرور است.');
+    onFileSelected(file);
   }
 
-  function onParsed(rows, name) {
-    if (!rows || !rows.length) {
-      showError('فایل خالی به نظر می‌رسد.');
-      return;
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInput.click();
     }
-    currentRows = rows;
-    const cols = Object.keys(rows[0] || {}).length;
-    fileName.textContent = name;
-    fileMeta.textContent = rows.length.toLocaleString('fa-IR') + ' ردیف · ' + cols + ' ستون';
-    fileCard.classList.add('show');
-    runBtn.disabled = false;
-    setStatus('آماده برای تولید گزارش');
-  }
+  });
 
-  // ---- run ---------------------------------------------------------
+  ['dragenter', 'dragover'].forEach(evt =>
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.add('drag');
+    })
+  );
+
+  ['dragleave', 'drop'].forEach(evt =>
+    dropzone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('drag');
+    })
+  );
+
+  dropzone.addEventListener('drop', (e) => {
+    const f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (f) handleFile(f);
+  });
+
+  clearFile.addEventListener('click', clearFileSelection);
+
   runBtn.addEventListener('click', async () => {
     clearError();
-    if (!currentFile) { showError('ابتدا یک فایل آپلود کنید.'); return; }
+    if (!currentFile) {
+      showError('ابتدا یک فایل آپلود کنید.');
+      return;
+    }
 
     runBtn.disabled = true;
     report.classList.remove('show');
@@ -408,13 +425,20 @@
     formData.append('model', modelSelect.value);
 
     try {
-      const res = await fetch('http://localhost:8000/profile', {
+      const res = await fetch(API_URL, {
         method: 'POST',
         body: formData,
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json(); // انتظار: { "report": "...markdown..." }
-      const html = DOMPurify.sanitize(marked.parse(data.report));
+
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.detail || 'HTTP ' + res.status);
+      }
+
+      const data = await res.json();
+      const markdown = data.report || data.detail || 'گزارش خالی است.';
+      const html = DOMPurify.sanitize(marked.parse(markdown));
+
       report.innerHTML = html;
       report.classList.add('show');
       skeleton.classList.remove('show');
