@@ -1,10 +1,10 @@
-FROM docker.arvancloud.ir/python:3.11-slim
+FROM python:3.11.9 
 
 WORKDIR /app
 
 COPY requirements.txt ./requirements.txt
 
-RUN pip install -i https://mirror-pypi.runflare.com/simple --upgrade pip && pip install --no-cache-dir -r requirements.txt -i https://mirror-pypi.runflare.com/simple
+RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt 
 
 COPY . .
 
