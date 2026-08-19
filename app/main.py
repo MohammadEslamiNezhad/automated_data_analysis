@@ -5,8 +5,9 @@ import pandas as pd
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
-from extract_data_profile import DatasetProfiler, OpenRouterClient
+from app.extract_data_profile import DatasetProfiler, OpenRouterClient
 
 app = FastAPI(title="Dataset Profiler API")
 
@@ -25,9 +26,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.get("/")
+async def serve_frontend():
+    html_path = os.path.join(os.path.dirname(__file__), "dataset_profiler_formal.html")
+    return FileResponse(html_path)
+
+
+@app.get("/favicon.ico")
+async def favicon():
+    return {"message": "No favicon configured."}
+
+
 @app.get("/health")
 async def health_check():
     return {"status": "ok"}
+
+
+@app.get("/api/profile")
+@app.get("/profile")
+@app.get("/uploadfile/")
+async def profile_info():
+    return {"message": "برای آپلود فایل باید از متد POST استفاده کنید."}
 
 
 async def _process_dataset_upload(file: UploadFile, model: str):
