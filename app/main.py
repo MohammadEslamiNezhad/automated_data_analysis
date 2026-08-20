@@ -12,10 +12,7 @@ from app.extract_data_profile import DatasetProfiler, OpenRouterClient
 app = FastAPI(title="Dataset Profiler API")
 
 origins = [
-    "http://localhost:8080",
-    "http://127.0.0.1:8080",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
+    "https://automated-data-analysis-fote.onrender.com/"
 ]
 
 app.add_middleware(
