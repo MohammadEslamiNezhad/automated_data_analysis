@@ -141,6 +141,17 @@ class DatasetProfiler:
             return {}
 
         describe = numeric_df.describe()
+        if describe.loc['75%'].isnull().any() or describe.loc['25%'].isnull().any():
+            # If the 25th or 75th percentile is NaN, we cannot compute IQR-based outliers.
+            r = self.config.round_decimals
+            return {
+                "describe": describe.round(r).to_dict(),
+                "iqr": "",
+                "lower_bound": lower_bound.round(r).to_dict(),
+                "upper_bound": upper_bound.round(r).to_dict(),
+                "skewness": numeric_df.skew().round(r).to_dict(),
+                "outlier_counts": {},
+            }
         iqr = describe.loc["75%"] - describe.loc["25%"]
         lower_bound = describe.loc["25%"] - self.config.outlier_iqr_multiplier * iqr
         upper_bound = describe.loc["75%"] + self.config.outlier_iqr_multiplier * iqr
