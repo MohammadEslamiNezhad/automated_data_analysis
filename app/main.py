@@ -66,7 +66,7 @@ def fetch_openrouter_models(
             str(model.get("id", "")),
         )
 
-    relevant_models = [model for model in free_models if rank_model(model)[0] > 0]
+    relevant_models = [model for model in free_models if rank_model(model)[0] > 0][:5]
     ranked_models = sorted(relevant_models or free_models, key=rank_model, reverse=True)
     return [
         {
