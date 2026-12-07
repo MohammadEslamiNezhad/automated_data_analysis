@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="admin-dashboard">
+        <h1>داشبورد ادمین</h1>
+        <div class="kpi-container">
+            <div class="kpi-card" id="Revenue">
+                <div class="kpi-name" id="Revenue">
+                    درآمد
+                </div>
+                <div class="kpi-number" id="Revenue">
+                    11000$
+                </div>
+                <div class="kpi-percent" id="Revenue" style="color: green;">
+                    +10% نسبت به ماه قبل
+                </div>
+            </div>
+            <div class="kpi-card" id="Cost">
+                <div class="kpi-name" id="Cost">
+                    هزینه
+                </div>
+                <div class="kpi-number" id="Cost">
+                    1500$
+                </div>
+                <div class="kpi-percent" id="Cost" style="color: red;">
+                    +50% نسبت به ماه قبل
+                </div>
+            </div>
+            <div class="kpi-card" id="Profit">
+                <div class="kpi-name" id="Profit">
+                    سود
+                </div>
+                <div class="kpi-number" id="Profit">
+                    2000$
+                </div>
+                <div class="kpi-percent" id="Profit" style="color: green;">
+                    +16.6% نسبت به ماه قبل
+                </div>
+            </div>
+            <div class="kpi-card" id="Profit">
+                <div class="kpi-name" id="Profit">
+                    تعداد کاربران
+                </div>
+                <div class="kpi-number" id="Profit">
+                    110
+                </div>
+                <div class="kpi-percent" id="Profit" style="color: green;">
+                    +10% نسبت به ماه قبل
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <h2>نمودارها</h2>
+    <div class="charts-container">
+        <div class="chart-container">
+            <h3>میزان استفاده کاربران از مدل‌ها</h3>
+            <canvas id="pie-Chart"></canvas>
+        </div>
+        <div class="chart-container">
+            <h3>تعداد کاربران جدید در سه ماه اخیر</h3>
+            <canvas id="timeSeriesLineChart"></canvas>
+        </div>
+    </div>
+
+    <script src="admin_dashboards.js"></script>
+    </div>
+</body>
+
+</html>
