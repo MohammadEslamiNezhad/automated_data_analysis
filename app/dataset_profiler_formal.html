@@ -17,6 +17,7 @@
 </head>
 
 <body>
+    <button id="profile-page">profile</button>
     <div class="wrap">
         <div class="titleblock" id='dataset-profiler'>
             <h1>Dataset Profiler</h1>
@@ -84,6 +85,14 @@
             const reportDivider = document.getElementById('reportDivider');
             const skeleton = document.getElementById('skeleton');
             const report = document.getElementById('report');
+
+            function swap_page(web_page) {
+                window.open(web_page, '_self');
+
+            }
+            document.getElementById('profile-page').addEventListener('click', function() {
+                swap_page('user_profile.html');
+            });
 
             let currentFile = null;
 
