@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.extract_data_profile import DatasetProfiler, OpenRouterClient
 
@@ -82,8 +83,10 @@ def fetch_openrouter_models(
 
 @app.get("/")
 async def serve_frontend():
-    html_path = os.path.join(os.path.dirname(__file__), "dataset_profiler_formal.html")
+    html_path = os.path.join(os.path.dirname(__file__), "static/dataset_profiler_formal.html")
     return FileResponse(html_path)
+
+app.mount('static/' StaticFiles(directory='static'), name='static')
 
 
 @app.get("/favicon.ico")
